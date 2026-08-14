@@ -1,24 +1,35 @@
 {
 	"FileVersion": 3,
 	"Version": 1,
-	"VersionName": "0.1.0",
+	"VersionName": "1.0",
 	"FriendlyName": "UnrealMCP",
-	"Description": "A plugin to control Unreal with AI Tools. Implements MCP in Unreal ",
-	"Category": "Integration",
-	"CreatedBy": "kvick",
-	"CreatedByURL": "https://x.com/kvickart",
+	"Description": "Model Context Protocol implementation for Unreal Engine",
+	"Category": "Editor",
+	"CreatedBy": "Your Name",
+	"CreatedByURL": "",
 	"DocsURL": "",
 	"MarketplaceURL": "",
 	"SupportURL": "",
 	"CanContainContent": true,
-	"IsBetaVersion": true,
+	"IsBetaVersion": false,
 	"IsExperimentalVersion": false,
 	"Installed": false,
 	"Modules": [
 		{
-            "Name": "UnrealMCP",
-            "Type": "Editor",
-            "LoadingPhase": "PreDefault"
-        }
+			"Name": "UnrealMCP",
+			"Type": "Editor",
+			"LoadingPhase": "Default",
+			"WhitelistPlatforms": [
+				"Win64",
+				"Mac",
+				"Linux"
+			]
+		}
+	],
+	"Plugins": [
+		{
+			"Name": "EditorScriptingUtilities",
+			"Enabled": true
+		}
 	]
-}
+} 
