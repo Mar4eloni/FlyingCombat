@@ -4,20 +4,23 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "GenericTeamAgentInterface.h"
 #include "Aircraft/AircraftTypes.h"
-#include "AircraftPawnBase.generated.h"
+#include "AircraftPawnBase.generated.h" // MUST stay the last include
 
 class UAircraftFlightModel;
 class UAircraftFCS;
 class UMissileLockSystem;
 class UAircraftWeaponBase;
+class UCannonWeapon;
+class UMissileLauncherWeapon;
 class UCMDispenser;
 class UAircraftDataAsset;
 class USceneComponent;
 class UStaticMeshComponent;
 
 UCLASS(Abstract, Blueprintable)
-class FLYINGCOMBAT_API AAircraftPawnBase : public APawn
+class FLYINGCOMBAT_API AAircraftPawnBase : public APawn, public IGenericTeamAgentInterface
 {
     GENERATED_BODY()
 
@@ -26,6 +29,45 @@ public:
 
     virtual void Tick(float DeltaTime) override;
     virtual void BeginPlay() override;
+
+    // ── IGenericTeamAgentInterface ──
+    virtual FGenericTeamId GetGenericTeamId() const override;
+
+    // ── Team / damage ──
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Aircraft|Team")
+    uint8 TeamId = 0;
+
+    /** True if Other is an aircraft with a different TeamId. */
+    bool IsHostileTo(const AActor* Other) const;
+
+    bool IsAlive() const;
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Aircraft|Health")
+    bool bInvulnerable = false;
+
+    UPROPERTY(BlueprintReadOnly, Category = "Aircraft|Health")
+    bool bIsDead = false;
+
+    // ── Events (delegate types declared in AircraftTypes.h) ──
+    UPROPERTY(BlueprintAssignable, Category = "Aircraft|Events")
+    FOnAircraftDamaged OnDamaged;
+
+    UPROPERTY(BlueprintAssignable, Category = "Aircraft|Events")
+    FOnAircraftDeath OnAircraftDeath;
+
+    // ── Weapon helpers ──
+    UCannonWeapon* GetCannon() const;
+    TArray<UMissileLauncherWeapon*> GetMissileLaunchers() const;
+    bool FireCannon();
+    bool FireMissile(UMissileLauncherWeapon* Launcher = nullptr);
+
+    // ── Missile warning ──
+    UPROPERTY(BlueprintReadOnly, Category = "Aircraft|Weapons")
+    int32 IncomingMissileCount = 0;
+
+    void RegisterIncomingMissile(AActor* Missile);
+    void UnregisterIncomingMissile(AActor* Missile);
+    int32 GetIncomingMissileCount() const { return IncomingMissileCount; }
 
     // ---- Shared components ----
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Aircraft|Components")
@@ -82,5 +124,8 @@ public:
 
 protected:
     /** Hook for derived classes to add extra tick work (camera, HUD, debug viz). */
-    virtual void UpdateDerived(float DeltaTime) {}
+    virtual void UpdateDerived(float DeltaTime); // base declaration: no 'override' here
+
+    // ── Missile warning tracking ──
+    TArray<TWeakObjectPtr<AActor>> IncomingMissiles;
 };

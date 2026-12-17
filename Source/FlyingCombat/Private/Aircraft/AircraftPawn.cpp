@@ -17,6 +17,7 @@
 #include "Weapons/AircraftWeaponBase.h"
 #include "Weapons/CMDispenser.h"
 #include "Weapons/MissileLockSystem.h"
+#include "Weapons/MissileLauncherWeapon.h"
 
 // HUD
 #include "HUD/AircraftHUDWidget.h"
@@ -228,24 +229,12 @@ void AAircraftPawn::OnAirbrake(const FInputActionValue& V)
 
 void AAircraftPawn::OnFireCannon(const FInputActionValue& V)
 {
-    // Cannon is the first weapon in the array by convention.
-    // If your design uses ActiveWeaponIndex for cannon too, swap the lookup.
-    if (Weapons.Num() > 0 && Weapons[0] && Weapons[0]->CanFire())
-    {
-        Weapons[0]->Fire(State);
-    }
+    FireCannon();
 }
 
 void AAircraftPawn::OnFireMissile(const FInputActionValue& V)
 {
-    // Missiles live at indices 1+. ActiveWeaponIndex selects which missile type is hot.
-    if (Weapons.IsValidIndex(ActiveWeaponIndex) && Weapons[ActiveWeaponIndex])
-    {
-        if (Weapons[ActiveWeaponIndex]->CanFire())
-        {
-            Weapons[ActiveWeaponIndex]->Fire(State);
-        }
-    }
+    FireMissile();
 }
 
 void AAircraftPawn::OnFlare(const FInputActionValue& V)
@@ -259,17 +248,42 @@ void AAircraftPawn::OnFlare(const FInputActionValue& V)
 
 void AAircraftPawn::OnSwitchWeapon(const FInputActionValue& V)
 {
-    if (Weapons.Num() <= 1) return;
+    // Cycle through missile launchers only (skip index 0 = cannon)
+    TArray<UMissileLauncherWeapon*> MissileLaunchers = GetMissileLaunchers();
+    if (MissileLaunchers.Num() <= 1 || !Weapons.IsValidIndex(ActiveWeaponIndex)) return;
 
-    // Cycle through missile slots only (skip index 0 = cannon)
-    do
+    // Find current index in the missile launchers array
+    int32 CurrentMissileIndex = -1;
+    for (int32 i = 0; i < MissileLaunchers.Num(); i++)
     {
-        ActiveWeaponIndex = (ActiveWeaponIndex + 1) % Weapons.Num();
+        if (MissileLaunchers[i] == Weapons[ActiveWeaponIndex])
+        {
+            CurrentMissileIndex = i;
+            break;
+        }
     }
-    while (ActiveWeaponIndex == 0); // skip the cannon slot
+
+    // If active weapon is not a missile launcher, start at index 0
+    if (CurrentMissileIndex == -1)
+    {
+        CurrentMissileIndex = 0;
+    }
+
+    // Cycle to next missile launcher
+    CurrentMissileIndex = (CurrentMissileIndex + 1) % MissileLaunchers.Num();
+
+    // Set ActiveWeaponIndex to the corresponding weapon in the Weapons array
+    for (int32 i = 0; i < Weapons.Num(); i++)
+    {
+        if (Weapons[i] == MissileLaunchers[CurrentMissileIndex])
+        {
+            ActiveWeaponIndex = i;
+            break;
+        }
+    }
 
     // Update HUD-facing state immediately
-    if (Weapons[ActiveWeaponIndex])
+    if (Weapons.IsValidIndex(ActiveWeaponIndex) && Weapons[ActiveWeaponIndex])
     {
         State.ActiveWeaponName = FText::FromString(Weapons[ActiveWeaponIndex]->WeaponName);
         State.ActiveWeaponAmmo = Weapons[ActiveWeaponIndex]->Ammo;

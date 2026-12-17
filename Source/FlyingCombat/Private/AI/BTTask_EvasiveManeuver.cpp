@@ -41,11 +41,14 @@ EBTNodeResult::Type UBTTask_EvasiveManeuver::ExecuteTask(UBehaviorTreeComponent&
 	// Full throttle during evasion
 	AIC->SetAIThrottle(0.9f);
 
-	// Deploy flares
-	if (Pawn->CMDispenser)
+	// Deploy flares (rate-limited: this one-shot task re-runs every BT pass)
+	if (Pawn->CMDispenser && AIC->TryConsumeCountermeasureWindow(1.0f))
 	{
 		Pawn->CMDispenser->DispenseSalvo(FlareCount, 0.1f);
 	}
+
+	// Interim until PART C: lets guns/damage evades cool down so the AI fights back
+	AIC->NotifyEvadeFinished();
 
 	// This is a one-shot task — the BT Selector handles re-evaluation
 	// In a more advanced implementation, you'd use TickTask with a timer

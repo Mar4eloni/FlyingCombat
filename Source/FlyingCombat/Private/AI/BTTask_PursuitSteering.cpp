@@ -57,9 +57,8 @@ void UBTTask_PursuitSteering::TickTask(UBehaviorTreeComponent& OwnerComp, uint8*
 	{
 		// ── ENERGY RECOVERY: fly straight, build speed ──
 		// Don't steer toward target — just fly forward and accelerate
-		AIC->SetAIThrottle(0.9f);
-		// Minimal steering input (let velocity straightening handle alignment)
-		AIC->AIPawn->FCS->SetRawInputs(0.f, 0.f, 0.f, 0.9f);
+		// Wings level through the controller (the only path to the FCS)
+		AIC->SetExtendIntent(0.9f, 0.f);
 		return;
 	}
 

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Marko Spasenoski. All Rights Reserved.
 
 #include "Weapons/AircraftBullet.h"
-#include "Aircraft/AircraftPawn.h"
+#include "Aircraft/AircraftPawnBase.h"
 #include "Components/SphereComponent.h"
 
 AAircraftBullet::AAircraftBullet()
@@ -69,10 +69,10 @@ void AAircraftBullet::Tick(float DeltaTime)
 void AAircraftBullet::OnOverlap(UPrimitiveComponent* Overlapped, AActor* Other,
 	UPrimitiveComponent* OtherComp, int32 OtherIndex, bool bFromSweep, const FHitResult& Hit)
 {
-	if (!Other || Other == GetOwner()) return;
+	if (!Other || Other == GetOwner() || Other == GetInstigator()) return;
 
 	// Apply damage if it's an aircraft
-	if (AAircraftPawn* TargetPawn = Cast<AAircraftPawn>(Other))
+	if (AAircraftPawnBase* TargetPawn = Cast<AAircraftPawnBase>(Other))
 	{
 		TargetPawn->ApplyDamage(Damage, GetInstigator());
 	}

@@ -2,7 +2,7 @@
 
 #include "Weapons/MissileBase.h"
 #include "Weapons/Countermeasure.h"
-#include "Aircraft/AircraftPawn.h"
+#include "Aircraft/AircraftPawnBase.h"
 #include "Components/SphereComponent.h"
 #include "Kismet/GameplayStatics.h"
 
@@ -104,7 +104,7 @@ void AMissileBase::CheckCountermeasures()
 void AMissileBase::Detonate()
 {
 	// Apply damage to target
-	if (AAircraftPawn* TargetPawn = Cast<AAircraftPawn>(Target))
+	if (AAircraftPawnBase* TargetPawn = Cast<AAircraftPawnBase>(Target))
 	{
 		TargetPawn->ApplyDamage(Damage, GetInstigator());
 	}

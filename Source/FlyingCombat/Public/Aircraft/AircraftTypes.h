@@ -108,6 +108,19 @@ struct FAircraftState
 	int32 CurrentHP = 100;
 };
 
+// ── Delegates ──
+
+// Multicast = can be a UPROPERTY(BlueprintAssignable) and fired with .Broadcast()
+
+// Lock-on (UMissileLockSystem)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnLockAcquired, AActor*, LockTarget);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnLockLost, AActor*, LockTarget, float, Progress);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnTargetChanged, AActor*, NewTarget);
+
+// Damage / death (AAircraftPawnBase)
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FOnAircraftDamaged, float, Amount, AActor*, DamageInstigator, int32, NewHP);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnAircraftDeath, AActor*, Killer);
+
 // ── Enums (unchanged from V2) ──
 
 UENUM(BlueprintType)

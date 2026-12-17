@@ -38,13 +38,8 @@ void UBTTask_AIPatrol::TickTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMe
 
 		if (DistM < ActivationRangeM)
 		{
-			// Activate! Set target in blackboard and abort patrol
-			UBlackboardComponent* BB = OwnerComp.GetBlackboardComponent();
-			if (BB)
-			{
-				BB->SetValueAsObject(TEXT("Target"), PlayerPawn);
-				BB->SetValueAsBool(TEXT("bUnderAttack"), true);
-			}
+			// Activate: report the contact. The controller owns BB Target / bUnderAttack now.
+			AIC->ReportContact(PlayerPawn, false);
 			FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
 			return;
 		}
